@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sprint capacity</title>
+<main id="app" v-cloak>
+<small>ENGINEERING / SPRINT 08</small>
+<h1>How much can we commit?</h1>
+Reserve time for support before promising a delivery date.
+<section>
+<label v-for="(label,key) in labels" :key="key">{{label}}<input type="number" min="0" v-model.number="model[key]"></label>
+<button @click="reset">Restore baseline</button>
+</section>
+<p role="alert" v-if="result.error">{{result.error}}</p>
+<template v-else>
+<aside aria-live="polite">Delivery capacity<strong>{{ result.capacity }} engineer-days</strong>{{result.support}} for support · {{result.free}} unassigned</aside>
+<section><h2>Scope in priority order</h2>
+<p v-for="row in result.rows" :key="row.name">{{row.name}} · {{row.cost}} days<br><output>{{row.reason}}</output></p></section>
+</template>
+<footer>Try reducing the team to three people. A dashboard can fit the remaining capacity but still wait for a dependency.</footer>
+</main>
+<script type="module">
+import {createApp} from 'vue/dist/vue.esm-bundler.js'
+import {plan} from './plan.mjs'
+import './style.css'
+const baseline=()=>({people:4,days:10,leave:5,reserve:20})
+createApp({
+ data:()=>({model:baseline(),labels:{people:'Engineers',days:'Working days per person',leave:'Total leave in person-days',reserve:'Support reserve (%)'}}),
+ computed:{result(){const m=this.model;try{return plan(m.people,m.days,m.leave,m.reserve)}catch(e){return {error:e.message}}}},
+ methods:{reset(){this.model=baseline()}}
+}).mount('#app')
+</script></html>
